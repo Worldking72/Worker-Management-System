@@ -1,0 +1,228 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Worker Management System</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+        }
+
+        input {
+            padding: 10px;
+            margin: 5px;
+        }
+
+        button {
+            padding: 10px 15px;
+            margin: 5px;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            border: 1px solid black;
+            padding: 10px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Worker Management System</h1>
+
+<h2>Add Worker</h2>
+
+<input type="text" id="workerId" placeholder="Worker ID">
+<input type="text" id="workerName" placeholder="Worker Name">
+<input type="text" id="department" placeholder="Department">
+<input type="number" id="salary" placeholder="Salary">
+
+<button onclick="addWorker()">Add Worker</button>
+
+<hr>
+
+<h2>Worker List</h2>
+
+<table>
+    <thead>
+    <tr>
+        <th>Worker ID</th>
+        <th>Worker Name</th>
+        <th>Department</th>
+        <th>Salary</th>
+        <th>Action</th>
+    </tr>
+    </thead>
+
+    <tbody id="workerTable">
+    </tbody>
+</table>
+
+<script>
+
+    const API_URL = "http://localhost:8082/workers";
+
+    // GET - Display Workers
+    function getWorkers() {
+
+        fetch(API_URL)
+            .then(response => response.json())
+            .then(workers => {
+
+                let table = document.getElementById("workerTable");
+
+                table.innerHTML = "";
+
+                workers.forEach(worker => {
+
+                    let row = `
+                        <tr>
+                            <td>${worker.workerId}</td>
+                            <td>${worker.workerName}</td>
+                            <td>${worker.department}</td>
+                            <td>${worker.salary}</td>
+                            <td>
+                                <button onclick="editWorker('${worker.workerId}')">Edit</button>
+                                <button onclick="deleteWorker('${worker.workerId}')">Delete</button>
+                            </td>
+                        </tr>
+                    `;
+
+                    table.innerHTML += row;
+
+                });
+
+            })
+            .catch(error => console.error("Error loading workers:", error));
+
+    }
+
+    // POST - Add Worker
+    function addWorker() {
+
+        let worker = {
+
+            workerId: document.getElementById("workerId").value,
+            workerName: document.getElementById("workerName").value,
+            department: document.getElementById("department").value,
+            salary: Number(document.getElementById("salary").value)
+
+        };
+
+        fetch(API_URL, {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify(worker)
+
+        })
+            .then(response => response.json())
+            .then(data => {
+
+                alert("Worker Added Successfully!");
+
+                clearFields();
+
+                getWorkers();
+
+            })
+            .catch(error => console.error("Error adding worker:", error));
+
+    }
+
+    // PUT - Update Worker
+    function editWorker(id) {
+
+        let workerName = prompt("Enter Worker Name:");
+        let department = prompt("Enter Department:");
+        let salary = prompt("Enter Salary:");
+
+        if (workerName === null || department === null || salary === null) {
+            return;
+        }
+
+        let worker = {
+
+            workerName: workerName,
+            department: department,
+            salary: Number(salary)
+
+        };
+
+        fetch(API_URL + "/" + id, {
+
+            method: "PUT",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify(worker)
+
+        })
+            .then(response => response.json())
+            .then(data => {
+
+                alert("Worker Updated Successfully!");
+
+                getWorkers();
+
+            })
+            .catch(error => console.error("Error updating worker:", error));
+
+    }
+
+    // DELETE - Delete Worker
+    function deleteWorker(id) {
+
+        if (confirm("Are you sure you want to delete this worker?")) {
+
+            fetch(API_URL + "/" + id, {
+
+                method: "DELETE"
+
+            })
+                .then(() => {
+
+                    alert("Worker Deleted Successfully!");
+
+                    getWorkers();
+
+                })
+                .catch(error => console.error("Error deleting worker:", error));
+
+        }
+
+    }
+
+    // Clear Input Fields
+    function clearFields() {
+
+        document.getElementById("workerId").value = "";
+        document.getElementById("workerName").value = "";
+        document.getElementById("department").value = "";
+        document.getElementById("salary").value = "";
+
+    }
+
+    // Load Workers When Page Opens
+    getWorkers();
+
+</script>
+
+</body>
+</html>
